@@ -1,0 +1,9 @@
+{
+  "geode": "4.10.2",
+  "gd": {"win": "2.2074"},
+  "id": "opendeco.test",
+  "name": "OpenDeco",
+  "version": "v0.1.0",
+  "developer": "OpenDeco Team",
+  "description": "First editor button prototype; no AI generation yet."
+}
