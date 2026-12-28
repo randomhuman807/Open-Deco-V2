@@ -1,21 +1,21 @@
-name: Build OpenDeco Beta
-
+name: Build OpenDeco Beta (Clang 19 test)
 on:
   workflow_dispatch:
   push:
     branches: [main]
-
 permissions:
   contents: read
-
 jobs:
   windows:
     runs-on: windows-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
+      - name: Install LLVM 19.1.7
+        shell: pwsh
+        run: |
+          choco install llvm --version=19.1.7 --yes --allow-downgrade --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & 'C:\Program Files\LLVM\bin\clang.exe' --version
       - name: Build Geode mod
         id: build
         uses: geode-sdk/build-geode-mod@main
@@ -23,7 +23,7 @@ jobs:
           sdk: given
           target: Win64
           build-config: Release
-
+          configure-args: '-DCMAKE_C_COMPILER=C:/Program Files/LLVM/bin/clang.exe -DCMAKE_CXX_COMPILER=C:/Program Files/LLVM/bin/clang++.exe'
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
