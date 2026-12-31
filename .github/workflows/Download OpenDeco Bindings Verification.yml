@@ -1,0 +1,31 @@
+name: Verify OpenDeco bindings (no compilation)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify historical commit via GitHub API
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/geode-sdk/bindings/commits/26272233 \
+            -o commit.json
+          python3 -c 'import json; d=json.load(open("commit.json")); print("Resolved full SHA:", d["sha"]); print("Commit message:", d["commit"]["message"].splitlines()[0])'
+      - name: Verify Git can fetch the revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir bindings-test
+          cd bindings-test
+          git init
+          git remote add origin https://github.com/geode-sdk/bindings.git
+          git fetch --depth=1 origin 26272233
+          git checkout --detach FETCH_HEAD
+          echo "FETCHED BINDINGS REVISION: $(git rev-parse HEAD)"
+          test -d bindings/2.2074
+          echo "GD 2.2074 bindings directory exists"
